@@ -67,19 +67,14 @@ const GradeShader={
     vec2 c=vUv-0.5;float r=length(c);
     vec2 uv=vUv;
     // radial speed blur + chromatic aberration
-    vec3 col=vec3(0.);float wsum=0.;
+    vec3 col=texture2D(tDiffuse,uv).rgb;
     float bl=uSpeed*0.045*smoothstep(0.08,0.7,r);
-    for(int i=0;i<7;i++){
-      float f=float(i)/6.;
-      vec2 o=c*(-bl*f);
+    if(uSpeed>0.01){
       float ca=uSpeed*0.004*r+0.0006;
-      vec3 s;
-      s.r=texture2D(tDiffuse,uv+o*1.0+c*ca).r;
-      s.g=texture2D(tDiffuse,uv+o).g;
-      s.b=texture2D(tDiffuse,uv+o-c*ca).b;
-      float w=1.-f*0.5;col+=s*w;wsum+=w;
+      vec3 a=texture2D(tDiffuse,uv-c*(bl*0.5)+c*ca).rgb;
+      vec3 b=texture2D(tDiffuse,uv-c*bl-c*ca).rgb;
+      col=(col*2.+a+b)*0.25;
     }
-    col/=wsum;
     col*=uExposure;
     // subtle colour grade: teal shadows, warm highlights
     float lum=dot(col,vec3(.2126,.7152,.0722));
@@ -200,7 +195,7 @@ const Env={time:17.3,speed:1/90,s:0.2,night:0,lastEnv:-9,fogCol:new THREE.Color(
     hemi.color.copy(skyUniforms.uTop.value).lerp(new THREE.Color(1,1,1),.45);hemi.groundColor.copy(L(0x2a241e));
     scene.fog.color.copy(Env.fogCol);
     gradePass&&(gradePass.uniforms.uExposure.value=lerp(.86,1.3,Env.night));
-    if(force||Math.abs(t-Env.lastEnv)>0.04||Math.abs(t-Env.lastEnv)>23){
+    if(force||Math.abs(t-Env.lastEnv)>1||Math.abs(t-Env.lastEnv)>23){
       Env.lastEnv=t;const old=envRT;envRT=pmrem.fromScene(envScene,0,1,1500);scene.environment=envRT.texture;
       if(old)old.dispose();
     }

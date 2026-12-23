@@ -145,13 +145,13 @@ const VEH=[
  {id:'hilux',name:'Toyota Hilux 1983',data:'hilux',fitDims:[1.75,1.78,4.7],paint:null,trafficSize:[1.75,1.78,4.7],
   cockpit:[.35,1.24,-.05],hood:[0,1.22,-1.2],sit:-.4,col:{off:1.45,R:1.02},
   head:[.7,.72,-2.2],tail:[.68,.82,2.2],P:SUV_P},
- {id:'bz4x25',name:'Toyota bZ4X 2025',data:'bz4x25',fitLen:4.69,paint:/^CP_/,glass:/^M_GLASS_/,trafficSize:[1.86,1.65,4.69],
+ {id:'bz4x25',name:'Toyota bZ4X 2025',data:'bz4x25',fitLen:4.69,yawOffset:PI,paint:/^CP_/,glass:/^M_GLASS_/,trafficSize:[1.86,1.65,4.69],
   cockpit:[.38,1.12,-.05],hood:[0,1.1,-1.25],sit:-.42,col:{off:1.35,R:1},
   head:[.72,.72,-2.15],tail:[.72,.76,2.15],P:SUV_P},
  {id:'levin',name:'Toyota Corolla Levin AE92',data:'levin',fitDims:[1.65,1.32,4.26],paint:/^body$/,glass:/^(WindowGlass|HeadlightGlass)/,trafficSize:[1.65,1.32,4.26],
   cockpit:[.32,.98,-.12],hood:[0,1.06,-1.2],sit:-.42,col:{off:1.2,R:.95},
   head:[.65,.62,-2.05],tail:[.65,.62,2.05],P:CIVIL_P},
- {id:'bz4x',name:'Toyota bZ4X',data:'bz4x',fitDims:[1.86,1.65,4.69],paint:/^carpaint$/,glass:/^dark_glass/,trafficSize:[1.86,1.65,4.69],
+ {id:'bz4x',name:'Toyota bZ4X',data:'bz4x',fitDims:[1.86,1.65,4.69],yawOffset:PI,paint:/^carpaint$/,glass:/^dark_glass/,trafficSize:[1.86,1.65,4.69],
   cockpit:[.38,1.12,-.05],hood:[0,1.1,-1.25],sit:-.42,col:{off:1.35,R:1},
   head:[.72,.72,-2.15],tail:[.72,.76,2.15],P:SUV_P},
  {id:'bus',name:'Toyota Algerian Bus',data:'bus',fitDims:[2.5,3.2,10.5],rotateX:true,paint:/^white_048$/,trafficSize:[2.5,3.2,10.5],
@@ -166,7 +166,7 @@ async function buildVehicle(def){
   const axes=def.axes||wax(CARDATA.meta&&CARDATA.meta[def.data]);
   const group=new THREE.Group(),tilt=new THREE.Group(),vis=new THREE.Group();group.name='VEHICLE_ROOT';tilt.name='VEHICLE_TILT';vis.name='VEHICLE_VISUAL';group.rotation.order='YXZ';group.add(tilt);tilt.add(vis);
   const fitBox=new THREE.Box3().setFromObject(sc),fitSize=fitBox.getSize(new V3());
-  const rotateX=!!def.rotateX||fitSize.x>fitSize.z;vis.rotation.y=rotateX?PI/2:PI;
+  const rotateX=!!def.rotateX||fitSize.x>fitSize.z;vis.rotation.y=(rotateX?PI/2:PI)+(def.yawOffset||0);
   if(def.fitDims){
     const center=fitBox.getCenter(new V3()),dims=rotateX?[def.fitDims[2],def.fitDims[1],def.fitDims[0]]:def.fitDims;
     vis.scale.set(dims[0]/fitSize.x,dims[1]/fitSize.y,dims[2]/fitSize.z);

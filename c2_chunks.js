@@ -247,19 +247,6 @@ function genSand(ch,i,j,R){
   ch.boxes.push({x0:xa,x1:xb,z0:zs-40,z1:zs+.8});
 }
 
-const PARKC=['#eceff4','#d9dde3','#9aa3ad','#15181f','#2b3a55','#7a1f2b','#1c3f8a','#c9c2b0','#3d4a3f','#5a5f66','#e8e0cf'];
-function addParkedCar(ch,x,z,alongX,R){
-  const mb=ch.mb,col=L(PARKC[(R()*PARKC.length)|0]),len=4.3+R()*.6,wid=1.85,tall=R()<.22;
-  const bx=alongX?len:wid,bz=alongX?wid:len;
-  mb.box(x,.3,z,bx,.62,bz,col,{flat:true});
-  const cl=len*(tall?.62:.5),cw=wid-.18,off=len*.05;
-  mb.box(x-(alongX?off:0),.92,z-(alongX?0:off),alongX?cl:cw,tall?.82:.58,alongX?cw:cl,L('#161d25'),{flat:true,topCol:col});
-  const dk=L('#0c0d0f');
-  for(const sa of[-1,1])for(const sb of[-1,1]){const px=alongX?x+sa*len*.33:x+sb*(wid/2-.05),pz=alongX?z+sb*(wid/2-.05):z+sa*len*.33;
-    mb.geo(G_CYL,mat4(px,.33,pz,.33,.22,.33,alongX?PI/2:0,0,alongX?0:PI/2),dk)}
-  ch.glow.box(alongX?x-len/2-.02:x,.6,alongX?z:z-len/2-.02,alongX?.04:1.5,.12,alongX?1.5:.04,new THREE.Color(1.1,1.05,.9),{flat:true});
-  ch.boxes.push({x0:x-bx/2,x1:x+bx/2,z0:z-bz/2,z1:z+bz/2});
-}
 function genBlock(ch,i,j,R){
   if(j<=-10)return;if(waterRow(j)){genWater(ch,i,j,R);return}if(j===-9){genSand(ch,i,j,R);return}if(j===-7||j===-8){genBeachBlock(ch,i,j,R);return}
   const zone=zoneOf(i,j),x0=i*CELL+HALF,z0=j*CELL+HALF,S=CELL-2*HALF;
@@ -301,11 +288,6 @@ function buildChunk(i,j){
     if(edgeExistsX(i,j))for(const xs of[37,73])for(const s of[-1,1])addTree(ch,cx+xs,cz+s*9.3,R,palmy&&(beach||R()<.5));
     if(edgeExistsZ(i,j)&&!waterRow(j))for(const zs of[37,73])for(const s of[-1,1])addTree(ch,cx+s*9.3,cz+zs,R,palmy&&(beach||R()<.5));
   }
-  if(!waterRow(j)&&j>-9&&!isStadiumBlock(i,j)){
-    const pr=zone==='core'?.16:.24;
-    if(edgeExistsX(i,j))for(let xs=22;xs<92;xs+=7.4)for(const s of[-1,1])if(R()<pr)addParkedCar(ch,cx+xs,cz+s*5.7,true,R);
-    if(edgeExistsZ(i,j))for(let zs=22;zs<92;zs+=7.4)for(const s of[-1,1])if(R()<pr)addParkedCar(ch,cx+s*5.7,cz+zs,false,R);
-  }
   const add=(m,cast,recv)=>{if(m){m.castShadow=cast;m.receiveShadow=recv;ch.group.add(m);ch.meshes.push(m)}};
   ch.main=ch.mb.build(mainMat);add(ch.main,true,true);
   add(ch.shop.build(shopMat),false,true);add(ch.lawn.build(lawnMat),false,true);add(ch.glow.build(glowMat),false,false);add(ch.lens.build(lensMat),false,false);
@@ -320,7 +302,7 @@ const World={chunks:new Map(),clock:0,sBoxes:[],sCircles:[],dyn:[],
     for(let a=-R;a<=R;a++)for(let b=-R;b<=R;b++){const i=ci+a,j=cj+b;if(!this.chunks.has(i+','+j))miss.push([i,j,a*a+b*b])}
     miss.sort((p,q)=>p[2]-q[2]);return miss;
   },
-  update(px,pz,budget=2){
+  update(px,pz,budget=1){
     const ci=Math.floor(px/CELL),cj=Math.floor(pz/CELL),R=quality.radius;
     const miss=this.want(px,pz);for(let k=0;k<Math.min(budget,miss.length);k++){const[i,j]=miss[k];this.chunks.set(i+','+j,buildChunk(i,j))}
     for(const[k,ch]of this.chunks){const d=Math.max(Math.abs(ch.i-ci),Math.abs(ch.j-cj));

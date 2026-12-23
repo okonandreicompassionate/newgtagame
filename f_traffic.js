@@ -3,6 +3,7 @@ const edgeOpen=(i,j,dx,dz)=>nodeExists(i,j)&&nodeExists(i+dx,j+dz)&&(dx!==0?edge
 const NPC_MAX=84,LANE=3.5,STOP_D=14.3;
 const NPC_MODEL_MAX=10,NPC_MODEL_COPIES=2,NPC_MODEL_RANGE=260;
 const NPC_PAINTS=['#f0eee8','#17212d','#9c2635','#176044','#d49b20','#283e65','#b65d2c','#d5d9de','#3d6b4f','#8c1d2c'];
+const NPC_MODEL_WEIGHTS=[.16,.22,.2,.36,.06];
 const Traffic={
   cars:[],active:0,modelPool:[],
   init(){
@@ -50,6 +51,8 @@ const Traffic={
   spawn(c,px,pz,fresh){
     const sources=Garage.list.slice(0,VEH.length).filter(v=>v&&v.def.trafficSize);
     if(!sources.length){c.alive=false;return false}
+    const totalWeight=sources.reduce((sum,v)=>sum+(NPC_MODEL_WEIGHTS[VEH.indexOf(v.def)]||0),0);
+    if(totalWeight<=0){c.alive=false;return false}
     for(let tries=0;tries<30;tries++){
       const ang=Math.random()*TAU,dist=fresh?rand(60,320):rand(220,340);
       const i=Math.round((px+Math.cos(ang)*dist)/CELL),j=Math.round((pz+Math.sin(ang)*dist)/CELL);
@@ -59,7 +62,9 @@ const Traffic={
       if(Math.hypot(x-px,z-pz)<(fresh?45:150))continue;
       let ok=true;for(const o of this.cars)if(o.alive&&o!==c&&Math.hypot(o.x-x,o.z-z)<10){ok=false;break}
       if(!ok)continue;
-      const source=sources[(Math.random()*sources.length)|0],modelIndex=VEH.indexOf(source.def);
+      let roll=Math.random()*totalWeight,source=sources[0];
+      for(const candidate of sources){roll-=NPC_MODEL_WEIGHTS[VEH.indexOf(candidate.def)]||0;if(roll<0){source=candidate;break}}
+      const modelIndex=VEH.indexOf(source.def);
       const dimensions=source.def.trafficSize,isBus=source.def.id==='bus';
       Object.assign(c,{alive:true,x,z,hx,hz,i,j,state:'road',speed:rand(6,12),cruise:isBus?rand(9,13):rand(11,17),t:0,hit:0,stuck:0,ghost:0,wheelAngle:Math.random()*TAU,
         modelIndex,paintIndex:(Math.random()*NPC_PAINTS.length)|0,
