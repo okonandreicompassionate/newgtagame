@@ -145,7 +145,7 @@ const VEH=[
  {id:'hilux',name:'Toyota Hilux 1983',data:'hilux',fitDims:[1.75,1.78,4.7],paint:null,trafficSize:[1.75,1.78,4.7],
   cockpit:[.35,1.24,-.05],hood:[0,1.22,-1.2],sit:-.4,col:{off:1.45,R:1.02},
   head:[.7,.72,-2.2],tail:[.68,.82,2.2],P:SUV_P},
- {id:'bz4x25',name:'Toyota bZ4X 2025',data:'bz4x25',fitLen:4.69,yawOffset:PI,paint:/^CP_/,glass:/^M_GLASS_/,trafficSize:[1.86,1.65,4.69],
+ {id:'bz4x25',name:'Toyota bZ4X 2025',data:'bz4x25',fitLen:4.69,paint:/^CP_/,glass:/^M_GLASS_/,trafficSize:[1.86,1.65,4.69],
   cockpit:[.38,1.12,-.05],hood:[0,1.1,-1.25],sit:-.42,col:{off:1.35,R:1},
   head:[.72,.72,-2.15],tail:[.72,.76,2.15],P:SUV_P},
  {id:'levin',name:'Toyota Corolla Levin AE92',data:'levin',fitDims:[1.65,1.32,4.26],paint:/^body$/,glass:/^(WindowGlass|HeadlightGlass)/,trafficSize:[1.65,1.32,4.26],
@@ -195,6 +195,7 @@ async function buildVehicle(def){
       if(m.transmission>0){m.transmission=0;m.transparent=true;m.opacity=Math.min(m.opacity,.35);m.depthWrite=false}
       if(m.transparent)m.depthWrite=false;
       if(def.glass&&def.glass.test(m.name)){m.transparent=true;m.depthWrite=false;m.opacity=.3;m.metalness=.3;m.roughness=.08}
+      Object.values(m).forEach(t=>{if(t&&t.isTexture)t.anisotropy=MAXANISO});
       m.envMapIntensity=.9;
       if(def.paint&&def.paint.test(m.name))paintMats.push(m)})});
   const cockpit=new THREE.Object3D();cockpit.name='COCKPIT';cockpit.position.set(-def.cockpit[0],def.cockpit[1],-def.cockpit[2]);group.add(cockpit);
@@ -307,7 +308,7 @@ const Car={
     const hit=(nx,nz,pen,ox,oz)=>{ // push car out along (nx,nz); ox,oz contact offset from car centre
       this.pos.x+=nx*pen;this.pos.z+=nz*pen;
       const vn=this.vel.x*nx+this.vel.z*nz;
-      if(vn<0){const e=.22,j=-(1+e)*vn;this.vel.x+=nx*j;this.vel.z+=nz*j;this.vel.x*=.985;this.vel.z*=.985;
+      if(vn<0){const j=-vn;this.vel.x+=nx*j;this.vel.z+=nz*j;this.vel.x*=.985;this.vel.z*=.985;
         this.yawRate+=clamp((oz*nx*j-ox*nz*j)*.28,-2,2);
         if(-vn>2.5){if(this.lastCol&&this.lastCol.npc)this.lastCol.npc.hit=3;this.impact=Math.min(1,-vn/18);this.lastImpact=Math.max(this.lastImpact,-vn);this.hitPoint={x:this.pos.x+ox,z:this.pos.z+oz}}}
     };

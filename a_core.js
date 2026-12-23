@@ -51,8 +51,8 @@ scene.add(camera);
 const QUALITY={
   low:   {pr:0.75,shadow:1024,msaa:0,bloom:false,traffic:22,radius:3,name:'LOW'},
   medium:{pr:1.0, shadow:2048,msaa:0,bloom:true, traffic:40,radius:4,name:'MEDIUM'},
-  high:  {pr:1.25,shadow:2048,msaa:4,bloom:true, traffic:58,radius:5,name:'HIGH'},
-  ultra: {pr:1.5, shadow:4096,msaa:4,bloom:true, traffic:72,radius:5,name:'ULTRA'}
+  high:  {pr:1.5, shadow:2048,msaa:4,bloom:true, traffic:58,radius:5,name:'HIGH'},
+  ultra: {pr:2.0, shadow:4096,msaa:4,bloom:true, traffic:72,radius:5,name:'ULTRA'}
 };
 let quality=QUALITY.high, qualityKey='high';
 
@@ -96,7 +96,7 @@ function buildComposer(){
   const hf=!!(renderer.extensions.get('EXT_color_buffer_float')||renderer.extensions.get('EXT_color_buffer_half_float'));
   const opts={minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,format:THREE.RGBAFormat,type:hf?THREE.HalfFloatType:THREE.UnsignedByteType};
   let rt;
-  if(hf&&quality.msaa&&renderer.capabilities.isWebGL2){rt=new THREE.WebGLMultisampleRenderTarget(w*pr,h*pr,opts);rt.samples=quality.msaa;}
+  if(quality.msaa&&renderer.capabilities.isWebGL2){rt=new THREE.WebGLMultisampleRenderTarget(w*pr,h*pr,opts);rt.samples=quality.msaa;}
   else rt=new THREE.WebGLRenderTarget(w*pr,h*pr,opts);
   if(composer){composer.renderTarget1.dispose();composer.renderTarget2.dispose();}
   composer=new THREE.EffectComposer(renderer,rt);
